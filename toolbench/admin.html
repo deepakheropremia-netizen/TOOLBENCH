@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.ico" sizes="180x180">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Toolbench Admin</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<main>
+<h1><img src="logo.svg" width="36" height="36" alt=""> Toolbench Admin</h1>
+<form id="login" class="surface" method="post">
+  <label for="user">Login ID</label>
+  <input id="user" autocomplete="username" required>
+  <label for="password">Password</label>
+  <input id="password" type="password" autocomplete="current-password" required>
+  <button class="button" type="submit">Log in</button>
+</form>
+<p id="status" role="status"></p>
+<div id="dash" hidden>
+  <button id="refresh" class="button" type="button">Refresh</button>
+  <button id="logout" class="button" type="button">Log out</button>
+  <div class="stats">
+    <div class="surface"><b id="uses">0</b>tool uses</div>
+    <div class="surface"><b id="count">0</b>messages (latest 100)</div>
+  </div>
+  <h2>Ads</h2>
+  <form id="ads" class="surface">
+    <label for="mode">What to show</label>
+    <select id="mode"><option value="off">No ads</option><option value="banner">My own banner</option><option value="adsense">Google AdSense</option></select>
+    <label for="file">Banner image (under 200 KB)</label><input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+    <img id="preview" alt="Current banner" hidden>
+    <label for="link">Banner link (https://…)</label><input id="link" type="url">
+    <label for="alt">Short description of the ad</label><input id="alt" maxlength="120">
+    <label for="client">AdSense publisher ID (ca-pub-…)</label><input id="client">
+    <label for="slot">AdSense ad slot ID</label><input id="slot" inputmode="numeric">
+    <p>AdSense also needs the vercel.json switch described in the README.</p>
+    <button class="button" type="submit">Save ads</button>
+    <p id="adStatus" role="status"></p>
+  </form>
+  <h2>Tool usage</h2>
+  <div id="usage" class="surface"></div>
+  <h2>Messages</h2>
+  <div id="messages"></div>
+</div>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>
