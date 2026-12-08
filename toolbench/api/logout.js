@@ -1,8 +1,9 @@
 import { sameOrigin } from './_db.js';
-import { cookie } from './_auth.js';
+import { emptyCookie, endSession } from './_auth.js';
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== 'POST' || !sameOrigin(req)) return res.status(403).end();
-  res.setHeader('Set-Cookie', cookie(false));
+  await endSession(req);
+  res.setHeader('Set-Cookie', emptyCookie());
   res.status(204).end();
 }

@@ -6,24 +6,24 @@ const key = process.env.SUPABASE_SECRET_KEY;
 
 export const ready = () => Boolean(url && key);
 
-export function db(path, { method = 'POST', body, upsert } = {}) {
+export function db(path, { method = 'POST', body, upsert, returns } = {}) {
   const headers = { apikey: key, 'Content-Type': 'application/json' };
   if (method !== 'GET') headers.Prefer = 'return=minimal';
   if (upsert) headers.Prefer = 'resolution=merge-duplicates,return=minimal';
   // Older service_role keys are JWTs and also need the Authorization header.
   if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`;
-  if (path.startsWith('rpc/hit')) delete headers.Prefer;
+  if (returns || path.startsWith('rpc/hit')) delete headers.Prefer;
   return fetch(`${url}/rest/v1/${path}`, { method, headers, body: body && JSON.stringify(body) });
 }
 
 // Counts requests per visitor in the database. Returns false when over the limit,
-// and also when the check itself fails.
+// and null when the check itself fails.
 export async function allow(req, name, max, seconds) {
   // Vercel sets x-real-ip itself, so a visitor cannot fake it there.
   const ip = req.headers['x-real-ip'] || 'unknown';
   const who = createHmac('sha256', key).update(String(ip)).digest('hex');
   const r = await db('rpc/hit', { body: { bucket: `${name}:${who}`, max_hits: max, window_seconds: seconds } });
-  return r.ok && (await r.json()) === true;
+  return r.ok ? (await r.json()) === true : null;
 }
 
 export function sameOrigin(req) {

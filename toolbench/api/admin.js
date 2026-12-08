@@ -3,7 +3,7 @@ import { loggedIn } from './_auth.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (!loggedIn(req)) return res.status(401).json({ error: 'Log in first' });
+  if (!(await loggedIn(req))) return res.status(401).json({ error: 'Log in first' });
 
   if (req.method === 'GET') {
     if (!ready()) return res.status(503).json({ error: 'Database is not set up' });

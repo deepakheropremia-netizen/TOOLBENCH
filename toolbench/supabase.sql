@@ -61,3 +61,45 @@ create table if not exists public.site_settings (
 alter table public.site_settings enable row level security;
 revoke all on public.site_settings from anon, authenticated;
 grant select, insert, update on public.site_settings to service_role;
+
+-- Admin login (passwords are stored only as bcrypt hashes)
+create extension if not exists pgcrypto with schema extensions;
+
+create table if not exists public.admins (
+  username text primary key,
+  password_hash text not null
+);
+create table if not exists public.admin_sessions (
+  token_hash text primary key,
+  username text not null references public.admins (username) on delete cascade,
+  expires_at timestamptz not null
+);
+alter table public.admins enable row level security;
+alter table public.admin_sessions enable row level security;
+revoke all on public.admins, public.admin_sessions from anon, authenticated;
+grant select, delete on public.admin_sessions to service_role;
+
+-- Creates an admin or changes the password. Run it only from the SQL Editor.
+create or replace function public.set_admin(name text, pass text) returns text
+language plpgsql security definer set search_path = '' as $$
+begin
+  if char_length(pass) < 12 then raise exception 'Password must be at least 12 characters'; end if;
+  delete from public.admins a where a.username = lower(trim(name));
+  insert into public.admins values (lower(trim(name)), extensions.crypt(pass, extensions.gen_salt('bf', 12)));
+  return 'Admin saved';
+end $$;
+revoke execute on function public.set_admin(text, text) from public, anon, authenticated, service_role;
+
+create or replace function public.admin_login(name text, pass text, session_hash text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare found text;
+begin
+  select a.username into found from public.admins a
+  where a.username = lower(trim(name)) and a.password_hash = extensions.crypt(pass, a.password_hash);
+  if found is null then return false; end if;
+  delete from public.admin_sessions s where s.expires_at < now();
+  insert into public.admin_sessions values (session_hash, found, now() + interval '2 hours');
+  return true;
+end $$;
+revoke execute on function public.admin_login(text, text, text) from public, anon, authenticated;
+grant execute on function public.admin_login(text, text, text) to service_role;

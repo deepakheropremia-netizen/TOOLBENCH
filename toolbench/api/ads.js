@@ -9,14 +9,14 @@ export default async function handler(req, res) {
     if (!ready()) return res.status(200).json({ mode: 'off' });
     const ads = await readAds();
     // The admin sees every saved field, visitors only what the active ad needs.
-    if (loggedIn(req)) return res.status(200).json(ads);
+    if (await loggedIn(req)) return res.status(200).json(ads);
     const { mode, image, link, alt, client, slot } = ads;
     if (mode === 'banner') return res.status(200).json({ mode, image, link, alt });
     if (mode === 'adsense') return res.status(200).json({ mode, client, slot });
     return res.status(200).json({ mode: 'off' });
   }
 
-  if (!loggedIn(req)) return res.status(401).json({ error: 'Log in first' });
+  if (!(await loggedIn(req))) return res.status(401).json({ error: 'Log in first' });
   if (!guard(req, res, 'PUT')) return;
   const { ads, error } = cleanAds(readBody(req));
   if (error) return res.status(400).json({ error });

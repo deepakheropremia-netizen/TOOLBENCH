@@ -8,9 +8,11 @@
 
 ## Backend
 1. Supabase: run all of `supabase.sql` in the SQL Editor (safe to run again).
-2. Vercel environment variables: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `ADMIN_USER`,
-   `ADMIN_PASSWORD` (12+ characters), `SESSION_SECRET` (32+ random characters).
-3. Redeploy. `/api/health` should say `configured`.
+2. Create your admin login in the SQL Editor (use your own values, then delete the query):
+   `select public.set_admin('YourName', 'a long password of your own');`
+   Run it again any time to change the password.
+3. Vercel environment variables: only `SUPABASE_URL` and `SUPABASE_SECRET_KEY`.
+4. Redeploy, then log in at `/admin.html`.
 
 ## Ads
 Vercel's Hobby plan is for non-commercial use only. Move to a paid plan before showing ads.
